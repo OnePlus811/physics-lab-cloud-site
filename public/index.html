@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<title>物理电学实验台</title>
+<meta name="author" content="长风正当时">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="电学实验台">
+<meta name="theme-color" content="#171b1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%231b2124'/%3E%3Cpath d='M8 24h8m16 0h8M18 24l4-7h3l4 14h3l4-7' stroke='%2391b3a4' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/bench.css">
+</head>
+<body>
+
+<div id="splash">
+  <div class="spGrid" aria-hidden="true"></div>
+  <div class="spMark">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="4" y="4" width="40" height="40" rx="7" fill="none" stroke="#91b3a4" stroke-width="1.4"/>
+      <path d="M10 24h6m16 0h6M18 24l4-7h3l4 14h3l4-7" fill="none" stroke="#c9d6cc" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="36" cy="24" r="2.4" fill="#91b3a4"/>
+    </svg>
+  </div>
+  <div class="spName" id="splashName">电学实验台</div>
+  <div class="spSub" id="splashSub">物理 · 直流电路实验</div>
+  <div class="spBar"><i></i></div>
+  <div class="spStat" id="spStat">正在准备电路求解器…</div>
+  <div class="spVer">v<span id="spVer">1.0.0</span></div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo"><i></i></div>
+    <div><b>电学实验台</b><small>直流电路 · 长风正当时制作</small></div>
+  </div>
+  <div class="modeSwitch" id="modeSwitch" role="tablist" aria-label="编辑模式">
+    <button type="button" data-mode="physical" id="modePhysical" class="on">实物图编辑</button>
+    <button type="button" data-mode="schematic" id="modeSchematic">电路图编辑</button>
+  </div>
+  <div id="expTitleBox">
+    <input id="expTitle" maxlength="60" value="欧姆定律：伏安法测电阻" aria-label="实验名称">
+    <div id="expMeta">本地场景 · 未保存</div>
+  </div>
+  <div class="grow"></div>
+  <div class="topBtns">
+    <button class="tbtn" id="btnLibrary" title="实验库"><span>实验库</span></button>
+    <button class="tbtn" id="btnSave" title="保存方案"><span>保存</span></button>
+    <button class="tbtn pri" id="btnPair" title="手机连接"><i id="pairDot"></i><span>连接手机</span></button>
+    <button class="tbtn" id="btnPresent" title="课堂演示"><span>演示</span></button>
+    <button class="tbtn" id="gptSetBtn" title="设置"><span>设置</span></button>
+    <button class="tbtn only-mobile" id="btnPanel" title="打开面板"><span>面板</span></button>
+  </div>
+  <div class="userChipTop">
+    <b id="userName">—</b><i id="userRole">—</i>
+    <button class="tbtn" id="btnAccount" title="账号"><span>账号</span></button>
+  </div>
+</header>
+
+<div id="gptSet">
+  <div class="gsRow"><span>主题</span><button id="gsTheme">深色</button></div>
+  <div class="gsRow"><span>网格</span><button id="gsGrid">显示</button></div>
+  <div class="gsRow"><span>数值标签</span><button id="gsLabels">显示</button></div>
+  <div class="gsRow"><span>台面</span><button id="gsReset">清空</button></div>
+  <div class="gsRow"><span>模式</span><span class="gsHint">实物图 / 电路图</span></div>
+</div>
+
+<div id="sharedBanner" class="hidden">
+  <span id="sharedBannerText">共享方案：可实验、可另存副本，不能修改原方案。</span>
+  <button id="btnCopyShared">另存为我的副本</button>
+</div>
+
+<main>
+<section class="screen on" id="benchScreen">
+  <aside class="panel" id="shelfPanel">
+    <div class="pHead"><h2>器材</h2></div>
+    <div id="shelfScroll">
+      <div class="secTitle">电源与开关<span class="hint">点击或拖到台面</span></div>
+      <div class="grid" id="toolsPower"></div>
+      <div class="secTitle">元件</div>
+      <div class="grid" id="toolsElem"></div>
+      <div class="secTitle">测量仪表</div>
+      <div class="grid" id="toolsMeter"></div>
+      <div class="secTitle">导线</div>
+      <div id="shelf"><div class="grid" id="toolsWire"></div></div>
+    </div>
+  </aside>
+
+  <div id="benchBox">
+    <canvas id="benchCv"></canvas>
+    <div class="bTip" id="bTip">拖动器材到台面，点击接线柱连线</div>
+    <div class="benchStatus"><i class="st" id="bsDot"></i><b id="bsText">就绪</b><span id="bsSub">拖动器材开始搭建</span></div>
+    <div id="gptBar">
+      <button id="gptUndo" title="撤销"><span>撤销</span></button>
+      <button id="gptRedo" title="重做"><span>重做</span></button>
+      <button id="gptClear" title="清空台面"><span>清空</span></button>
+      <button id="gptTrash" title="删除选中"><span>删除</span></button>
+    </div>
+    <div id="zoomCtl">
+      <button id="zOut" title="缩小">−</button>
+      <span id="zVal">100%</span>
+      <button id="zIn" title="放大">+</button>
+      <button id="zFit" title="复位">⤢</button>
+    </div>
+  </div>
+
+  <aside class="panel" id="inspectPanel">
+    <div class="benchSummary" id="benchSummary">
+      <i class="st" id="sumDot"></i>
+      <div class="sumText"><b id="sumTitle">待机</b><span id="sumDetail">拖动器材开始搭建</span></div>
+    </div>
+    <div class="sideScroll" id="sideScroll">
+      <section class="sideCard" id="schematicCard">
+        <div class="sideHead">
+          <h2>电路图</h2>
+          <div class="sideActs">
+            <button type="button" id="btnSchemEdit">放大编辑</button>
+            <button type="button" id="btnSchemExport">导出</button>
+          </div>
+        </div>
+        <div class="sideSchematic" id="sideSchematic"></div>
+      </section>
+      <section class="sideCard" id="inspectCard">
+        <div class="pHead" id="inspectHead"><h2>参数与读数</h2><em id="iStamp">未选中</em></div>
+        <div id="inspect"></div>
+      </section>
+      <section class="sideCard" id="gptLogBox">
+        <div class="pHead"><h2>实验记录</h2><button type="button" id="gptLogClear">清空</button></div>
+        <div id="recordChartBox"><canvas id="chartCanvas"></canvas></div>
+        <div class="chartLegend"><span class="lg-i">电流 I (A)</span><span class="lg-u">电压 U (V)</span></div>
+        <div id="gptLog"><div class="gptEmpty">暂无实验记录</div></div>
+      </section>
+    </div>
+  </aside>
+</section>
+</main>
+
+<div id="presentBar">
+  <div class="presentMetrics" id="presentMetrics"></div>
+  <div class="presentControls">
+    <button class="tbtn pri" id="btnPresentPause">暂停</button>
+    <button class="tbtn" id="btnPresentReset">重置</button>
+    <button class="tbtn" id="btnPresentPair">连接手机</button>
+    <button class="tbtn" id="btnPresentExit">退出演示</button>
+  </div>
+</div>
+
+<div id="authGate">
+  <div class="authWrap">
+    <div class="authIntro">
+      <div class="aBrand">
+        <div class="logo"><i></i></div>
+        <div><b>电学实验台</b><small>PRIVATE · TEACHER EDITION</small></div>
+      </div>
+      <div class="aEye">中学物理 · 直流电路实验</div>
+      <h1 id="authHeadline">电学实验台</h1>
+      <p id="authTag" class="authTag">私域使用 · 教师与学生</p>
+      <p id="authDesc">按教材器材搭建直流电路，实时计算电流、电压与功率，支持电脑和手机同步。</p>
+      <div class="aSvg" aria-hidden="true">
+        <svg viewBox="0 0 434 150">
+          <g fill="none" stroke="#6d8a7c" stroke-width="1.5" stroke-linecap="round">
+            <path d="M14 104h62M76 104V40h88M164 40h44M208 40h56M264 40h58M322 40v64h58M380 104h32"/>
+            <path d="M76 104h84M160 104V40M380 40v64"/>
+            <rect x="164" y="26" width="44" height="28" rx="2"/>
+            <circle cx="208" cy="104" r="12"/>
+            <circle cx="264" cy="40" r="12"/>
+            <path d="M322 40l9-10 10 20 9-20 9 10"/>
+          </g>
+          <g fill="none" stroke="#a9c3b5" stroke-width="1.2">
+            <path d="M180 26v28M187 26v28M174 33h-5M174 47h-5"/>
+            <path d="M259 85l6-8 5 16 5-16 6 8"/>
+          </g>
+          <text x="216" y="130" fill="#6d8a7c" font-size="9" font-family="monospace">R = U / I　·　P = UI</text>
+        </svg>
+      </div>
+      <div class="aFml" id="authFormula">串联分压 · 并联分流 · 伏安法测电阻</div>
+    </div>
+    <div class="authCard">
+      <div class="authTabs">
+        <button id="tabLogin" class="on" data-tab="login">登录</button>
+        <button id="tabRegister" data-tab="register">邀请码注册</button>
+      </div>
+      <div class="authPane" id="paneLogin">
+        <div class="authField"><label>邮箱或登录名</label><input id="loginEmail" type="text" autocomplete="username" placeholder="邮箱 / 登录名"></div>
+        <div class="authField"><label>密码</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="密码"></div>
+        <button class="authSubmit" id="btnLogin">登录</button>
+      </div>
+      <div class="authPane hidden" id="paneRegister">
+        <div class="authField"><label>邀请码</label><input id="regInvite" maxlength="24" placeholder="教师提供的邀请码" style="text-transform:uppercase;letter-spacing:2px"></div>
+        <div class="authField"><label>姓名或昵称</label><input id="regName" maxlength="20" placeholder="姓名"></div>
+        <div class="authField"><label>学校（选填）</label><input id="regSchool" maxlength="40" placeholder="选填"></div>
+        <div class="authField"><label>邮箱</label><input id="regEmail" type="email" autocomplete="email" placeholder="name@school.edu.cn"></div>
+        <div class="authField"><label>密码</label><input id="regPassword" type="password" autocomplete="new-password" placeholder="至少 8 位"></div>
+        <button class="authSubmit" id="btnRegister">注册并进入</button>
+      </div>
+      <div class="authPane hidden" id="paneSetup">
+        <p class="authNote" style="margin-top:0">首次启动：创建本平台唯一的教师账号。</p>
+        <div class="authField"><label>教师姓名</label><input id="setupName" maxlength="20" placeholder="例如：张老师"></div>
+        <div class="authField"><label>邮箱</label><input id="setupEmail" type="email" autocomplete="email" placeholder="teacher@school.edu.cn"></div>
+        <div class="authField"><label>设置密码</label><input id="setupPassword" type="password" autocomplete="new-password" placeholder="至少 8 位"></div>
+        <button class="authSubmit" id="btnSetup">创建并进入</button>
+      </div>
+      <div class="authErr" id="authErr"></div>
+      <p class="authNote" id="authPrivateNote" style="margin-top:10px">私域使用，需要账号或邀请码才能进入。</p>
+      <a class="devEntry" id="devEntry" href="/dev">进入开发者版本</a>
+    </div>
+    <div class="authFoot">私域站点 · 密码加盐存储 · 仅邀请码可注册</div>
+  </div>
+</div>
+
+<div id="modalBack">
+  <div id="modalBox">
+    <div class="mHead"><h2 id="modalTitle">实验库</h2><button id="modalClose" aria-label="关闭">×</button></div>
+    <div class="mBody" id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/js/global-texts.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: physics-lab-811
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: node cloud/start.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22.23.2"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: SUPABASE_URL
+        value: "https://yhegmrpzblolbhmnqdch.supabase.co"
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: "sb_publishable_OUg15CxMSFxbwrK3_IKFNA_JdNOZ8UJ"
+      - key: SUPABASE_INSERT_TOKEN
+        value: "cbbuild-9f3a7e21"
+      - key: SUPABASE_SNAPSHOT_VER
+        value: "phys_snapshot"
+      - key: SNAPSHOT_SECRET
+        sync: false

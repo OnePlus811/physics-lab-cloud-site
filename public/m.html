@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<title>电学实验台 · 手机控制</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#171b1e">
+<link rel="stylesheet" href="/css/bench.css">
+<style>
+.mApp{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#171b1e;}
+.mHead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;
+  border-bottom:1px solid #2f353a;background:#1b2124;}
+.mHead .logo{width:26px;height:26px;border-radius:6px;}
+.mHead b{font-size:13px;}
+.mHead small{display:block;font-family:var(--mono);font-size:8.5px;color:#7d8882;letter-spacing:1px;}
+.mHead .mLive{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;color:#9aa6a0;}
+.mHead .mLive i{width:6px;height:6px;border-radius:50%;background:#6d777c;}
+.mHead .mLive i.on{background:#7ed3a2;box-shadow:0 0 6px #7ed3a2;}
+.mBody{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));}
+.mCard{border:1px solid #343d42;border-radius:4px;background:#1e2427;overflow:hidden;}
+.mCard .cHead{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-bottom:1px solid #2c3438;background:#232a2e;}
+.mCard .cHead b{font-size:10.5px;letter-spacing:1px;color:#a9b4ae;font-weight:600;}
+.mCard .cHead em{font-style:normal;font-family:var(--mono);font-size:9px;color:#7d8882;}
+.mCard .cBody{padding:10px 11px;display:flex;flex-direction:column;gap:8px;}
+.mState{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:3px;background:#20282b;font-size:11px;color:#c8d3cc;}
+.mState .st{width:7px;height:7px;border-radius:50%;background:#7bbf9a;}
+.mState .st.warn{background:#d5a66d;}
+.mState .st.danger{background:#d77d78;}
+.mState .st.idle{background:#6c777d;}
+.mReadouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.mRO{padding:8px 10px;border:1px solid #343d42;border-radius:3px;background:#191f22;}
+.mRO small{display:block;font-family:var(--mono);font-size:8.5px;color:#7d8882;letter-spacing:.5px;}
+.mRO b{display:block;margin-top:3px;font-family:var(--mono);font-size:16px;color:#e6e1d3;font-variant-numeric:tabular-nums;}
+.mRO b u{text-decoration:none;font-size:9.5px;color:#8b968f;margin-left:2px;}
+.mCtrl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.mCtrl button{height:44px;border-radius:4px;border:1px solid #414a4f;background:#252c30;color:#c6d0ca;font-size:12.5px;cursor:pointer;}
+.mCtrl button.pri{background:#33443c;border-color:#7f9d8d;color:#e6f0e9;}
+.mCtrl button:active{transform:scale(.98);}
+.mComp{border:1px solid #343d42;border-radius:3px;background:#191f22;padding:9px 10px;display:flex;flex-direction:column;gap:7px;}
+.mComp .cn{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:#d6d1c6;}
+.mComp .cn em{font-style:normal;font-family:var(--mono);font-size:9px;color:#7d8882;}
+.mComp input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:none;}
+.mComp input[type=range]::-webkit-slider-runnable-track{height:4px;background:#394347;border-radius:3px;}
+.mComp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;
+  background:#c9d6cc;border:1px solid #80948a;}
+.mComp .mtg{display:flex;gap:6px;}
+.mComp .mtg button{flex:1;height:36px;border-radius:3px;border:1px solid #414a4f;background:#242c30;color:#b3beb7;font-size:11.5px;}
+.mComp .mtg button.on{background:#39463f;border-color:#7f9d8d;color:#e2ece5;}
+.mComp .mr{display:flex;gap:8px;font-family:var(--mono);font-size:9.5px;color:#8b968f;}
+.mComp .mr span b{color:#d5cfc0;font-weight:500;}
+.mJoin{padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;}
+.mJoin h1{margin:0;font-size:18px;color:#eaeee7;font-weight:600;line-height:1.4;}
+.mJoin p{margin:0;font-size:11px;line-height:1.7;color:#8b968f;}
+.mJoin input{height:52px;border-radius:4px;border:1px solid #3a444a;background:#12171a;color:#e3ded1;
+  font-family:var(--mono);font-size:22px;letter-spacing:6px;text-align:center;text-transform:uppercase;outline:none;}
+.mJoin input:focus{border-color:#7a968c;}
+.mJoin button{height:48px;border-radius:4px;border:1px solid #7f9d8d;background:#33443c;color:#e6f0e9;font-size:13.5px;font-weight:600;}
+.mJoin .err{font-size:11px;color:#f0a99f;min-height:14px;}
+.mJoin input.mTxt{height:44px;font-family:inherit;font-size:14px;letter-spacing:0;text-align:left;text-transform:none;padding:0 12px;}
+.mJoin .mOr{display:flex;align-items:center;gap:8px;font-size:10px;color:#6f7b7f;font-family:var(--mono);}
+.mJoin .mOr::before,.mJoin .mOr::after{content:"";flex:1;height:1px;background:#2c3438;}
+.mJoin .mTabs{display:flex;gap:6px;margin-top:4px;}
+.mJoin .mTabs button{flex:1;height:38px;background:#20272b;border-color:#343d42;color:#9aa6a0;font-size:12px;}
+.mJoin .mTabs button.on{background:#33443c;border-color:#7f9d8d;color:#e6f0e9;}
+.mEmpty{padding:16px 11px;font-size:11px;line-height:1.7;color:#77837d;}
+</style>
+</head>
+<body>
+<div class="mApp">
+  <div class="mHead">
+    <div class="logo"><i></i></div>
+    <div><b>电学实验台</b><small>MOBILE CONTROL</small></div>
+    <div class="mLive"><i id="mLive"></i><span id="mLiveText">未连接</span></div>
+  </div>
+
+  <div id="mJoin" class="mJoin">
+    <div class="mTabs">
+      <button id="mTabLogin" class="on">账号登录</button>
+      <button id="mTabCode">配对码</button>
+    </div>
+    <div id="mPaneLogin">
+      <h1 id="mLoginTitle">登录电学实验台</h1>
+      <p id="mLoginDesc">和电脑端登录同一个账号后，手机和电脑自动连成一体：手机上改参数、开关、调电压电阻，电脑台面实时跟着变。</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <input id="mEmail" class="mTxt" type="email" placeholder="邮箱或登录名" autocomplete="username">
+        <input id="mPass" class="mTxt" type="password" placeholder="密码" autocomplete="current-password">
+        <button id="mLogin">登录并同步</button>
+      </div>
+    </div>
+    <div id="mPaneCode" style="display:none">
+      <h1 id="mPairTitle">输入电脑端显示的配对码</h1>
+      <p id="mPairDesc">在电脑端点击“连接手机”，会显示 6 位配对码和二维码。扫描二维码或输入配对码即可实时控制电脑上的实验。</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <input id="mCode" maxlength="6" placeholder="ABCDEF" autocomplete="off" inputmode="latin">
+        <button id="mConnect">连接课堂</button>
+      </div>
+    </div>
+    <div class="err" id="mErr"></div>
+  </div>
+
+  <div id="mMain" class="mBody" style="display:none">
+    <div class="mCard">
+      <div class="cHead"><b>实时状态</b><em id="mRoom">—</em></div>
+      <div class="cBody">
+        <div class="mState"><i class="st" id="mDot"></i><span id="mStateText">等待同步…</span></div>
+        <div class="mReadouts" id="mReadouts"></div>
+      </div>
+    </div>
+    <div class="mCard">
+      <div class="cHead"><b>实验控制</b><em id="mCtrlHint">—</em></div>
+      <div class="cBody">
+        <div class="mCtrl">
+          <button id="mToggle" class="pri">暂停</button>
+          <button id="mReset">重置</button>
+          <button id="mDisconnect">断开</button>
+        </div>
+      </div>
+    </div>
+    <div class="mCard">
+      <div class="cHead"><b>器材参数</b><em id="mCompCount">0 件</em></div>
+      <div class="cBody" id="mComps"><div class="mEmpty">电脑端还没有放置器材。</div></div>
+    </div>
+    <div class="mCard">
+      <div class="cHead"><b>诊断</b><em>实时</em></div>
+      <div class="cBody" id="mStatus"><div class="mEmpty">暂无异常。</div></div>
+    </div>
+  </div>
+</div>
+<script src="/js/global-texts.js"></script>
+<script type="module" src="/js/m.js"></script>
+</body>
+</html>

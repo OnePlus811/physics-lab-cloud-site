@@ -1,0 +1,20 @@
+{
+  "name": "physics-electric-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "中学物理电学虚拟实验教学平台（跨设备实时协作）",
+  "scripts": {
+    "start": "node server.js",
+    "cloud": "node cloud/start.mjs",
+    "test": "node --test test/engine.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}
