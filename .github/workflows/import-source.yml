@@ -1,0 +1,29 @@
+name: import-source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.import/trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: "!contains(github.event.head_commit.message, 'import: cloud-ready source')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and extract source bundle
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/muAcxRodEw" -o /tmp/app.tgz
+          tar -xzf /tmp/app.tgz -C .
+          rm -f .import/trigger
+      - name: Commit imported files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "import: cloud-ready source"
+          git push
